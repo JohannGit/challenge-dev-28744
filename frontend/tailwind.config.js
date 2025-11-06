@@ -6,6 +6,9 @@ export default {
   ],
   theme: {
     extend: {
+      colors: {
+        'bg-custom': '#F0F4FA',
+      },
       keyframes: {
         shimmer: {
           '0%': { transform: 'translateX(-100%)' },

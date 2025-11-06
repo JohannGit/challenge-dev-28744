@@ -13,7 +13,7 @@ function App() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 w-full">
+        <div className="min-h-screen bg-bg-custom w-full">
             <div className="max-w-md mx-auto px-4 py-3">
                 <div className="w-full flex justify-center mb-4">
                     <h1 className="text-2xl font-bold text-gray-900">
