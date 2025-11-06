@@ -1,35 +1,54 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from 'react';
+import PdfUploader from './components/PdfUploader';
 
 function App() {
-  const [count, setCount] = useState(0)
+    const [selectedFile, setSelectedFile] = useState(null);
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    const handleFileSelect = (file) => {
+        setSelectedFile(file);
+    };
+
+    const handleGenerate = async () => {
+        // TODO: waiting for API key
+    };
+
+    return (
+        <div className="min-h-screen bg-[#F0F4FA] w-full">
+            <div className="max-w-md mx-auto px-4 py-6">
+                <div className="w-full flex justify-center mb-8">
+                    <h1 className="text-2xl font-bold text-gray-900">
+                        PDF to Slides
+                    </h1>
+                </div>
+
+                <div className="flex flex-col gap-6">
+                    <PdfUploader
+                        onFileSelect={handleFileSelect}
+                        selectedFile={selectedFile}
+                    />
+
+                    <button
+                        onClick={handleGenerate}
+                        disabled={!selectedFile}
+                        className={`
+                            w-full max-w-[280px] mx-auto py-3 px-6 rounded-full font-semibold text-sm
+                            flex items-center justify-center gap-2
+                            transition-all duration-200 relative
+                            ${selectedFile
+                                ? 'purple-pink-gradient text-white hover:opacity-90 cursor-pointer shadow-lg shadow-purple-400/60 hover:shadow-lg hover:shadow-purple-500/60 grainy-gradient'
+                                : 'bg-gradient-to-r from-purple-100 to-pink-100 text-purple-400 border-2 border-purple-200 cursor-not-allowed opacity-70'
+                            }
+                        `}
+                    >
+                        <span className="material-icons text-lg relative z-20">
+                            auto_awesome
+                        </span>
+                        <span className="relative z-20">Generate Slide Deck</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
 }
 
-export default App
+export default App;
