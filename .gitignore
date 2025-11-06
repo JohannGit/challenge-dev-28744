@@ -104,3 +104,6 @@ $RECYCLE.BIN/
 .npm
 .yarn/
 .pnp.*
+
+# Generated files (project related)
+/apps-script/Sidebar.html
