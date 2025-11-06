@@ -15,3 +15,77 @@ function showSidebar(){
   .setWidth('400');
   SlidesApp.getUi().showSidebar(html);
 }
+
+/**
+ * Update document with generated data
+ * @param {Array} slides - Slide objects array with title, content
+ */
+function updateUserDocument(slides) {
+  try {
+    const currentDocument = SlidesApp.getActivePresentation();
+    
+    // Delete all except first to keep theme
+    const existingSlides = currentDocument.getSlides();
+    if (existingSlides.length > 1) {
+      for (let i = existingSlides.length - 1; i > 0; i--) {
+        existingSlides[i].remove();
+      }
+    }
+    
+    let currentSlide = existingSlides.length > 0 ? existingSlides[0] : currentDocument.appendSlide();
+
+    slides.forEach((slideData, index) => {
+      if (index === 0) {
+        updateSlide(currentSlide, slideData);
+      } else {
+        currentSlide = currentDocument.appendSlide();
+        updateSlide(currentSlide, slideData);
+      }
+    });
+    
+    return {
+      success: true,
+      slidesCount: slides.length
+    };
+  } catch (error) {
+    console.error('Erreur lors de la création des slides:', error);
+    throw new Error('Erreur lors de la création des slides: ' + error.toString());
+  }
+}
+
+/**
+ * Update a slide with provided data
+ * @param {Slide} slide - Slide to update
+ * @param {Object} slideData - Slide data (title, content)
+ */
+function updateSlide(slide, slideData) {
+  // Delete existing slide content
+  const pageElements = slide.getPageElements();
+  pageElements.forEach(element => {
+    element.remove();
+  });
+  
+  // Create a basic layout
+  const titleBox = slide.insertTextBox(slideData.title || 'Sans titre');
+  titleBox.setLeft(50);
+  titleBox.setTop(50);
+  titleBox.setWidth(600);
+  titleBox.setHeight(80);
+  
+  const titleText = titleBox.getText();
+  titleText.getTextStyle()
+    .setFontSize(32)
+    .setBold(true)
+    .setForegroundColor('#1a1a1a');
+  
+  const contentBox = slide.insertTextBox(slideData.content || '');
+  contentBox.setLeft(50);
+  contentBox.setTop(150);
+  contentBox.setWidth(600);
+  contentBox.setHeight(400);
+  
+  const contentText = contentBox.getText();
+  contentText.getTextStyle()
+    .setFontSize(18)
+    .setForegroundColor('#333333');
+}
