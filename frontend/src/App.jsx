@@ -13,15 +13,15 @@ function App() {
     };
 
     return (
-        <div className="min-h-screen bg-[#F0F4FA] w-full">
-            <div className="max-w-md mx-auto px-4 py-6">
-                <div className="w-full flex justify-center mb-8">
+        <div className="min-h-screen bg-gray-50 w-full">
+            <div className="max-w-md mx-auto px-4 py-3">
+                <div className="w-full flex justify-center mb-4">
                     <h1 className="text-2xl font-bold text-gray-900">
                         PDF to Slides
                     </h1>
                 </div>
 
-                <div className="flex flex-col gap-6">
+                <div className="flex flex-col gap-3">
                     <PdfUploader
                         onFileSelect={handleFileSelect}
                         selectedFile={selectedFile}
@@ -35,8 +35,8 @@ function App() {
                             flex items-center justify-center gap-2
                             transition-all duration-200 relative
                             ${selectedFile
-                                ? 'purple-pink-gradient text-white hover:opacity-90 cursor-pointer shadow-lg shadow-purple-400/60 hover:shadow-lg hover:shadow-purple-500/60 grainy-gradient'
-                                : 'bg-gradient-to-r from-purple-100 to-pink-100 text-purple-400 border-2 border-purple-200 cursor-not-allowed opacity-70'
+                                ? 'blue-cyan-gradient text-white hover:opacity-90 cursor-pointer shadow-lg shadow-blue-400/40 hover:shadow-lg hover:shadow-blue-500/50 grainy-gradient'
+                                : 'bg-gray-200 text-gray-400 border-2 border-gray-300 cursor-not-allowed opacity-50'
                             }
                         `}
                     >

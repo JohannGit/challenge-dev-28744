@@ -50,20 +50,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Dégradé violet-rose */
-.purple-pink-gradient {
+/* Dégradé bleu-cyan moderne */
+.blue-cyan-gradient {
   position: relative;
   background: transparent !important;
 }
 
-.purple-pink-gradient::after {
+.blue-cyan-gradient::after {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(to right, rgb(168, 85, 247), rgb(244, 114, 182));
+  background: linear-gradient(to right, rgb(59, 130, 246), rgb(6, 182, 212));
   border-radius: inherit;
   z-index: 0;
   pointer-events: none;
