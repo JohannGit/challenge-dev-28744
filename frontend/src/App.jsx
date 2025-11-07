@@ -53,7 +53,6 @@ function App() {
                 window.google.script.run
                     .withSuccessHandler(() => {
                         setIsGenerating(false);
-                        alert(`✅ ${data.slidesCount} slides créés avec succès !`);
                     })
                     .withFailureHandler((error) => {
                         setIsGenerating(false);
@@ -64,7 +63,6 @@ function App() {
             } else {
                 // Outside GAS
                 setIsGenerating(false);
-                alert(`${data.slidesCount} slides générés`);
             }
         } catch (error) {
             setIsGenerating(false);
