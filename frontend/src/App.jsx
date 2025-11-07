@@ -106,7 +106,7 @@ function App() {
                                 <span className="material-icons text-lg relative z-20 animate-spin">
                                     hourglass_empty
                                 </span>
-                                <span className="relative z-20">Génération en cours...</span>
+                                <span className="relative z-20">Generating...</span>
                             </>
                         ) : (
                             <>

@@ -65,7 +65,7 @@ function PdfUploader({ onFileSelect, selectedFile, disabled = false }) {
                         ? 'border-blue-300 bg-gradient-to-br from-blue-50/50 to-cyan-50/50 shadow-lg shadow-blue-100/50' 
                         : isDragging
                             ? 'border-blue-400 bg-gradient-to-br from-blue-50 to-cyan-50 shadow-xl shadow-blue-200/60 scale-[1.02]'
-                            : 'border-gray-300 bg-white hover:border-blue-300 hover:shadow-lg hover:shadow-blue-100/40'
+                            : 'border-blue-300 bg-gradient-to-br from-blue-50 to-cyan-50 shadow-lg shadow-blue-100/40 hover:shadow-xl hover:shadow-blue-200/60'
                     }
                     ${!disabled 
                         ? 'cursor-pointer' 
@@ -123,12 +123,12 @@ function PdfUploader({ onFileSelect, selectedFile, disabled = false }) {
                             transition-all duration-300
                             ${isDragging 
                                 ? 'bg-gradient-to-br from-blue-500 to-cyan-500 scale-110 shadow-lg shadow-blue-200/50' 
-                                : 'bg-gradient-to-br from-gray-100 to-gray-50 group-hover:from-blue-100 group-hover:to-cyan-100'
+                                : 'bg-gradient-to-br from-blue-100 to-cyan-100 shadow-md shadow-blue-100/40'
                             }
                         `}>
                             <span className={`
                                 material-symbols-outlined text-3xl transition-all duration-300
-                                ${isDragging ? 'text-white scale-110' : 'text-gray-400 group-hover:text-blue-500'}
+                                ${isDragging ? 'text-white scale-110' : 'text-blue-500'}
                             `}>
                                 cloud_upload
                             </span>
@@ -136,7 +136,7 @@ function PdfUploader({ onFileSelect, selectedFile, disabled = false }) {
                         <div className="text-center">
                             <p className={`
                                 text-sm font-semibold mb-0.5 transition-colors duration-300
-                                ${isDragging ? 'text-blue-600' : 'text-gray-700 group-hover:text-gray-900'}
+                                ${isDragging ? 'text-blue-600' : 'text-gray-900'}
                             `}>
                                 {isDragging ? 'Drop your PDF' : 'Drag and drop or click'}
                             </p>
