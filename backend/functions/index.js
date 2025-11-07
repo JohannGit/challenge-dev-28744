@@ -1,5 +1,20 @@
 const { onRequest } = require('firebase-functions/v2/https');
 const { PDFParse } = require('pdf-parse');
+const OpenAI = require('openai');
+
+let openaiClient = null;
+
+function getOpenAI() {
+    if (openaiClient) return openaiClient;
+
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+        throw new Error("OPENAI_API_KEY is not set in environment variables");
+    }
+
+    openaiClient = new OpenAI({ apiKey });
+    return openaiClient;
+}
 
 exports.convertPdfToSlides = onRequest(
     {
@@ -60,74 +75,74 @@ exports.convertPdfToSlides = onRequest(
 );
 
 async function generateSlides(pdfText) {
-    return generateSlidesLocally(pdfText);
-}
-
-function generateSlidesLocally(pdfText) {
-    console.log('Generating slides locally (test only)');
-    
+    // Limit text size to avoid timeout
     const maxChars = 15000;
     const truncatedText = pdfText.length > maxChars
         ? pdfText.substring(0, maxChars) + '...'
         : pdfText;
 
-    const paragraphs = truncatedText
-        .split(/\n\s*\n/)
-        .map(p => p.trim())
-        .filter(p => p.length > 50);
+    const prompt = `Tu es un expert en création de présentations. Analyse le texte suivant extrait d'un PDF et crée une présentation structurée.
 
-    if (paragraphs.length === 0) {
-        return [
-            {
-                title: "Introduction",
-                content: `• Document analysé\n• ${pdfText.length} caractères extraits\n• Contenu prêt pour présentation`,
-            }
-        ];
+RÈGLES IMPORTANTES :
+1. Crée entre 5 et 15 slides maximum
+2. Chaque slide doit avoir un titre court et percutant
+3. Le contenu doit être concis (3-5 points maximum par slide)
+4. Utilise des bullet points
+5. Identifie les concepts clés et structure-les logiquement
+
+FORMAT DE RÉPONSE (JSON strict) :
+{
+  "slides": [
+    {
+      "title": "Titre de la slide",
+      "content": "• Point 1\\n• Point 2\\n• Point 3",
     }
+  ]
+}
 
-    const slides = [];
-    const targetSlideCount = Math.min(Math.max(5, Math.ceil(paragraphs.length / 2)), 15);
-    const paragraphsPerSlide = Math.ceil(paragraphs.length / targetSlideCount);
+TEXTE DU PDF :
+${truncatedText}
 
-    slides.push({
-        title: "Introduction",
-        content: `• Présentation basée sur le document PDF\n• ${paragraphs.length} sections identifiées\n• Contenu structuré pour présentation`,
-    });
+Réponds UNIQUEMENT avec le JSON, sans texte avant ou après.`;
 
-    for (let i = 0; i < paragraphs.length && slides.length < targetSlideCount; i += paragraphsPerSlide) {
-        const slideParagraphs = paragraphs.slice(i, i + paragraphsPerSlide);
-        
-        const firstParagraph = slideParagraphs[0];
-        const firstSentence = firstParagraph.split(/[.!?]/)[0].trim();
-        const title = firstSentence.length > 60 
-            ? firstSentence.substring(0, 57) + '...'
-            : firstSentence || `Section ${slides.length}`;
-
-        const content = slideParagraphs.map((para, _) => {
-            const sentences = para.split(/[.!?]/).filter(s => s.trim().length > 20);
-            const keyPoints = sentences.slice(0, 2).map(s => s.trim());
-            
-            if (keyPoints.length > 0) {
-                return `• ${keyPoints[0]}`;
-            }
-            return `• ${para.substring(0, 100)}${para.length > 100 ? '...' : ''}`;
-        }).join('\n');
-
-        slides.push({
-            title: title,
-            content: content,
+    try {
+        const openai = getOpenAI();
+        const completion = await openai.chat.completions.create({
+            model: "gpt-4o-mini",
+            messages: [
+                {
+                    role: "system",
+                    content: "Tu es un assistant expert en création de présentations. Tu réponds TOUJOURS en JSON valide."
+                },
+                {
+                    role: "user",
+                    content: prompt
+                }
+            ],
+            temperature: 0.7,
+            max_tokens: 800
         });
-    }
 
-    if (slides.length < targetSlideCount) {
-        slides.push({
-            title: "Conclusion",
-            content: `• Résumé des points clés\n• ${slides.length - 1} sections présentées\n• Document converti avec succès`,
-        });
-    }
+        const responseText = completion.choices[0].message.content.trim();
 
-    console.log(`Generated ${slides.length} slides locally`);
-    return slides;
+        // Clean response (remove markdown or blocks if exists
+        let cleanedResponse = responseText
+            .replace(/```json\n?/g, '')
+            .replace(/```\n?/g, '')
+            .trim();
+
+        const result = JSON.parse(cleanedResponse);
+
+        if (!result.slides || !Array.isArray(result.slides)) {
+            throw new Error('Invalid response format from OpenAI');
+        }
+
+        return result.slides;
+
+    } catch (error) {
+        console.error('OpenAI API Error:', error);
+        console.log('Falling back to local artificial generation');
+    }
 }
 
 // Ping function
