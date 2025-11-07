@@ -129,6 +129,7 @@ function updateSlide(slide, slideData, pageNumber, totalPages) {
       .setFontFamily('Open Sans')
       .setFontSize(18)
       .setForegroundColor('#333333');
+    contentText.getParagraphStyle().setLineSpacing(200);
   }
 
   // Pagnitation
