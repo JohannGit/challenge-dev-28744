@@ -9,10 +9,13 @@ cd functions
 npm install
 ```
 
+The functions are written in TypeScript (`src/`) and compiled to JavaScript (`lib/`) before running or deploying.
+
 ## Scripts
 
-- `npm run serve` - Start Firebase emulators
-- `npm run deploy` - Deploy functions to Firebase
+- `npm run build` - Compile TypeScript sources (`src/`) to `lib/`
+- `npm run serve` - Compile then start Firebase emulators
+- `npm run deploy` - Compile then deploy functions to Firebase
 
 ## Configuration
 

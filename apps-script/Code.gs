@@ -64,6 +64,17 @@ function updateSlide(slide, slideData, pageNumber, totalPages) {
   const presentation = SlidesApp.getActivePresentation();
   const pageHeight = presentation.getPageHeight();
   const pageWidth = presentation.getPageWidth();
+  const shouldShowImage = pageNumber !== 1 && pageNumber !== totalPages && !!slideData.imageUrl;
+  const reservedImageWidth = shouldShowImage ? Math.round(pageWidth * 0.25) : 0;
+  const imageWidth = reservedImageWidth;
+  const imageHeight = pageHeight;
+  const imageLeft = pageWidth - reservedImageWidth;
+  const imageTop = 0;
+  const contentAreaLeft = 70;
+  const contentAreaWidth = Math.max(
+    320,
+    pageWidth - contentAreaLeft - (shouldShowImage ? reservedImageWidth + 40 : 80)
+  );
 
   // Delete existing slide content
   const pageElements = slide.getPageElements();
@@ -83,17 +94,13 @@ function updateSlide(slide, slideData, pageNumber, totalPages) {
   sidebar.getBorder().setTransparent();
 
   if (pageNumber === 1) {
-    const boxMaxWidth = Math.min(1000, pageWidth - 160);
     const title = slideData.title || 'Sans titre';
-
-    const titleHeight = Math.round(pageHeight * 0.7);
-    const titleLeft = (pageWidth - boxMaxWidth) / 2;
+    const titleHeight = Math.min(Math.round(pageHeight * 0.6), 420);
     const titleTop = Math.round((pageHeight - titleHeight) / 2);
-
     const titleBox = slide.insertTextBox(title);
-    titleBox.setLeft(titleLeft);
+    titleBox.setLeft(contentAreaLeft);
     titleBox.setTop(titleTop);
-    titleBox.setWidth(boxMaxWidth);
+    titleBox.setWidth(contentAreaWidth);
     titleBox.setHeight(titleHeight);
 
     const titleText = titleBox.getText();
@@ -102,15 +109,16 @@ function updateSlide(slide, slideData, pageNumber, totalPages) {
       .setFontSize(56)
       .setBold(true)
       .setForegroundColor('#1a1a1a');
-    titleText.getParagraphStyle().setParagraphAlignment(SlidesApp.ParagraphAlignment.CENTER)
-    .setSpaceAbove(0)
-    .setSpaceBelow(0);
+    titleText.getParagraphStyle()
+      .setParagraphAlignment(SlidesApp.ParagraphAlignment.START)
+      .setSpaceAbove(0)
+      .setSpaceBelow(0);
     titleBox.setContentAlignment(SlidesApp.ContentAlignment.MIDDLE);
   } else {
     const titleBox = slide.insertTextBox(slideData.title || 'Sans titre');
-    titleBox.setLeft(70);
+    titleBox.setLeft(contentAreaLeft);
     titleBox.setTop(50);
-    titleBox.setWidth(600);
+    titleBox.setWidth(contentAreaWidth);
     titleBox.setHeight(80);
     const titleText = titleBox.getText();
     titleText.getTextStyle()
@@ -120,10 +128,10 @@ function updateSlide(slide, slideData, pageNumber, totalPages) {
       .setForegroundColor('#1a1a1a');
 
     const contentBox = slide.insertTextBox(slideData.content || '');
-    contentBox.setLeft(70);
+    contentBox.setLeft(contentAreaLeft);
     contentBox.setTop(150);
-    contentBox.setWidth(600);
-    contentBox.setHeight(400);
+    contentBox.setWidth(contentAreaWidth);
+    contentBox.setHeight(pageHeight - 220);
     const contentText = contentBox.getText();
     contentText.getTextStyle()
       .setFontFamily('Open Sans')
@@ -132,13 +140,24 @@ function updateSlide(slide, slideData, pageNumber, totalPages) {
     contentText.getParagraphStyle().setLineSpacing(200);
   }
 
+  if (shouldShowImage) {
+      const response = UrlFetchApp.fetch(slideData.imageUrl);
+      const blob = response.getBlob();
+
+      const image = slide.insertImage(blob, imageLeft, imageTop, imageWidth, imageHeight);
+      image.setLinkUrl(slideData.imageSourceUrl || slideData.imageUrl);
+      image.sendToBack();
+  }
+
   // Pagnitation
     const marginRight = 36;
     const marginBottom = 18;
     const boxWidth = 70;
     const boxHeight = 24;
 
-    const left = pageWidth - boxWidth - marginRight;
+    const left = shouldShowImage
+      ? imageLeft - boxWidth - marginRight
+      : pageWidth - boxWidth - marginRight;
     const top = pageHeight - boxHeight - marginBottom;
 
     const paginationBox = slide.insertTextBox(`${pageNumber} / ${totalPages}`);
