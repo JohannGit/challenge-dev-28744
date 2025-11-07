@@ -36,10 +36,10 @@ function updateUserDocument(slides) {
 
     slides.forEach((slideData, index) => {
       if (index === 0) {
-        updateSlide(currentSlide, slideData);
+        updateSlide(currentSlide, slideData, index + 1, slides.length);
       } else {
         currentSlide = currentDocument.appendSlide();
-        updateSlide(currentSlide, slideData);
+        updateSlide(currentSlide, slideData, index + 1, slides.length);
       }
     });
     
@@ -48,8 +48,8 @@ function updateUserDocument(slides) {
       slidesCount: slides.length
     };
   } catch (error) {
-    console.error('Erreur lors de la création des slides:', error);
-    throw new Error('Erreur lors de la création des slides: ' + error.toString());
+    console.error('Error while creating slides:', error);
+    throw new Error('Error while creating slides: ' + error.toString());
   }
 }
 
@@ -57,8 +57,10 @@ function updateUserDocument(slides) {
  * Update a slide with provided data
  * @param {Slide} slide - Slide to update
  * @param {Object} slideData - Slide data (title, content)
+ * @param {number} pageNumber - current page number
+ * @param {number} totalPages - total pages count
  */
-function updateSlide(slide, slideData) {
+function updateSlide(slide, slideData, pageNumber, totalPages) {
   // Delete existing slide content
   const pageElements = slide.getPageElements();
   pageElements.forEach(element => {
@@ -88,4 +90,30 @@ function updateSlide(slide, slideData) {
   contentText.getTextStyle()
     .setFontSize(18)
     .setForegroundColor('#333333');
+
+  // Pagnitation
+  const presentation = SlidesApp.getActivePresentation();
+    const pageWidth = presentation.getPageWidth();
+    const pageHeight = presentation.getPageHeight();
+
+    const marginRight = 36;   // px depuis la droite
+    const marginBottom = 18;  // px depuis le bas
+    const boxWidth = 70;
+    const boxHeight = 24;
+
+    const left = pageWidth - boxWidth - marginRight;
+    const top = pageHeight - boxHeight - marginBottom;
+
+    const paginationBox = slide.insertTextBox(`${pageNumber} / ${totalPages}`);
+    paginationBox.setLeft(left);
+    paginationBox.setTop(top);
+    paginationBox.setWidth(boxWidth);
+    paginationBox.setHeight(boxHeight);
+
+    const pText = paginationBox.getText();
+    pText.getTextStyle()
+      .setFontSize(12)
+      .setForegroundColor('#666666');
+    pText.getParagraphStyle().setParagraphAlignment(SlidesApp.ParagraphAlignment.END);
+
 }
