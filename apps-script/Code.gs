@@ -61,43 +61,57 @@ function updateUserDocument(slides) {
  * @param {number} totalPages - total pages count
  */
 function updateSlide(slide, slideData, pageNumber, totalPages) {
+  const presentation = SlidesApp.getActivePresentation();
+  const pageHeight = presentation.getPageHeight();
+
   // Delete existing slide content
   const pageElements = slide.getPageElements();
   pageElements.forEach(element => {
     element.remove();
   });
-  
+
+  slide.getBackground().setSolidFill('#f5f7ff');
+
+  const barWidth = 4;
+  const barHeight = pageHeight * 0.75;
+  const barTop = (pageHeight - barHeight) / 2;
+  const barLeft = 20;
+
+  const sidebar = slide.insertShape(SlidesApp.ShapeType.ROUND_RECTANGLE, barLeft, barTop, barWidth, barHeight);
+  sidebar.getFill().setSolidFill('#0c7b93');
+  sidebar.getBorder().setTransparent();
+
   // Create a basic layout
   const titleBox = slide.insertTextBox(slideData.title || 'Sans titre');
   titleBox.setLeft(50);
   titleBox.setTop(50);
   titleBox.setWidth(600);
   titleBox.setHeight(80);
-  
+
   const titleText = titleBox.getText();
   titleText.getTextStyle()
+    .setFontFamily('Poppins')
     .setFontSize(32)
     .setBold(true)
     .setForegroundColor('#1a1a1a');
-  
+
   const contentBox = slide.insertTextBox(slideData.content || '');
   contentBox.setLeft(50);
   contentBox.setTop(150);
   contentBox.setWidth(600);
   contentBox.setHeight(400);
-  
+
   const contentText = contentBox.getText();
   contentText.getTextStyle()
+    .setFontFamily('Open Sans')
     .setFontSize(18)
     .setForegroundColor('#333333');
 
   // Pagnitation
-  const presentation = SlidesApp.getActivePresentation();
     const pageWidth = presentation.getPageWidth();
-    const pageHeight = presentation.getPageHeight();
 
-    const marginRight = 36;   // px depuis la droite
-    const marginBottom = 18;  // px depuis le bas
+    const marginRight = 36;
+    const marginBottom = 18;
     const boxWidth = 70;
     const boxHeight = 24;
 
