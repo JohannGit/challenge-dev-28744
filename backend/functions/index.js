@@ -81,21 +81,24 @@ async function generateSlides(pdfText) {
         ? pdfText.substring(0, maxChars) + '...'
         : pdfText;
 
-    const prompt = `Tu es un expert en création de présentations. Analyse le texte suivant extrait d'un PDF et crée une présentation structurée.
+    const prompt = `Tu es un expert en création de présentations. Analyse le texte suivant extrait d'un PDF et propose une présentation structurée qui respecte strictement les contraintes suivantes.
 
 RÈGLES IMPORTANTES :
-1. Crée entre 5 et 15 slides maximum
-2. Chaque slide doit avoir un titre court et percutant
-3. Le contenu doit être concis (3-5 points maximum par slide)
-4. Utilise des bullet points
-5. Identifie les concepts clés et structure-les logiquement
+1. Crée entre 5 et 15 slides maximum.
+2. La première slide doit être une slide de présentation (titre du sujet du diaporama + points clés de contexte).
+3. La deuxième slide doit être un sommaire synthétique qui liste les sections principales sous forme de puces.
+4. La dernière slide doit être une conclusion ou un récapitulatif qui synthétise les messages clés et propose une ouverture/action.
+5. Les slides intermédiaires doivent couvrir les sections majeures du document source dans un ordre logique.
+6. Le contenu de chaque slide doit être concis (3 à 5 éléments maximum) et peut combiner bullet points, phrases courtes ou mini-paragraphes selon ce qui sert le mieux l'information ; n'utilise pas le même format sur toutes les slides.
+7. N'invente pas de contenu hors sujet : base-toi uniquement sur le texte fourni. Si une information est incertaine, reste général.
+8. Utilise un ton professionnel en français.
 
 FORMAT DE RÉPONSE (JSON strict) :
 {
   "slides": [
     {
       "title": "Titre de la slide",
-      "content": "• Point 1\\n• Point 2\\n• Point 3",
+      "content": "• Point 1\\n• Point 2\\n• Point 3"
     }
   ]
 }

@@ -63,6 +63,7 @@ function updateUserDocument(slides) {
 function updateSlide(slide, slideData, pageNumber, totalPages) {
   const presentation = SlidesApp.getActivePresentation();
   const pageHeight = presentation.getPageHeight();
+  const pageWidth = presentation.getPageWidth();
 
   // Delete existing slide content
   const pageElements = slide.getPageElements();
@@ -77,39 +78,60 @@ function updateSlide(slide, slideData, pageNumber, totalPages) {
   const barTop = (pageHeight - barHeight) / 2;
   const barLeft = 20;
 
-  const sidebar = slide.insertShape(SlidesApp.ShapeType.ROUND_RECTANGLE, barLeft, barTop, barWidth, barHeight);
+  const sidebar = slide.insertShape(SlidesApp.ShapeType.RECTANGLE, barLeft, barTop, barWidth, barHeight);
   sidebar.getFill().setSolidFill('#0c7b93');
   sidebar.getBorder().setTransparent();
 
-  // Create a basic layout
-  const titleBox = slide.insertTextBox(slideData.title || 'Sans titre');
-  titleBox.setLeft(50);
-  titleBox.setTop(50);
-  titleBox.setWidth(600);
-  titleBox.setHeight(80);
+  if (pageNumber === 1) {
+    const boxMaxWidth = Math.min(1000, pageWidth - 160);
+    const title = slideData.title || 'Sans titre';
 
-  const titleText = titleBox.getText();
-  titleText.getTextStyle()
-    .setFontFamily('Poppins')
-    .setFontSize(32)
-    .setBold(true)
-    .setForegroundColor('#1a1a1a');
+    const titleHeight = Math.round(pageHeight * 0.7);
+    const titleLeft = (pageWidth - boxMaxWidth) / 2;
+    const titleTop = Math.round((pageHeight - titleHeight) / 2);
 
-  const contentBox = slide.insertTextBox(slideData.content || '');
-  contentBox.setLeft(50);
-  contentBox.setTop(150);
-  contentBox.setWidth(600);
-  contentBox.setHeight(400);
+    const titleBox = slide.insertTextBox(title);
+    titleBox.setLeft(titleLeft);
+    titleBox.setTop(titleTop);
+    titleBox.setWidth(boxMaxWidth);
+    titleBox.setHeight(titleHeight);
 
-  const contentText = contentBox.getText();
-  contentText.getTextStyle()
-    .setFontFamily('Open Sans')
-    .setFontSize(18)
-    .setForegroundColor('#333333');
+    const titleText = titleBox.getText();
+    titleText.getTextStyle()
+      .setFontFamily('Poppins')
+      .setFontSize(56)
+      .setBold(true)
+      .setForegroundColor('#1a1a1a');
+    titleText.getParagraphStyle().setParagraphAlignment(SlidesApp.ParagraphAlignment.CENTER)
+    .setSpaceAbove(0)
+    .setSpaceBelow(0);
+    titleBox.setContentAlignment(SlidesApp.ContentAlignment.MIDDLE);
+  } else {
+    const titleBox = slide.insertTextBox(slideData.title || 'Sans titre');
+    titleBox.setLeft(70);
+    titleBox.setTop(50);
+    titleBox.setWidth(600);
+    titleBox.setHeight(80);
+    const titleText = titleBox.getText();
+    titleText.getTextStyle()
+      .setFontFamily('Poppins')
+      .setFontSize(32)
+      .setBold(true)
+      .setForegroundColor('#1a1a1a');
+
+    const contentBox = slide.insertTextBox(slideData.content || '');
+    contentBox.setLeft(70);
+    contentBox.setTop(150);
+    contentBox.setWidth(600);
+    contentBox.setHeight(400);
+    const contentText = contentBox.getText();
+    contentText.getTextStyle()
+      .setFontFamily('Open Sans')
+      .setFontSize(18)
+      .setForegroundColor('#333333');
+  }
 
   // Pagnitation
-    const pageWidth = presentation.getPageWidth();
-
     const marginRight = 36;
     const marginBottom = 18;
     const boxWidth = 70;
